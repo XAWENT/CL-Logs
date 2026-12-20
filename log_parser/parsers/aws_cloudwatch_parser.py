@@ -10,12 +10,12 @@ from typing import Dict, Any
 class AWSCloudWatchParser:
     """Parser for AWS CloudWatch Logs."""
     
-    # Standard CloudWatch: 2024-01-15T10:30:45.123Z message
+    
     _timestamp_pattern = re.compile(
         r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\s+(.*)$"
     )
     
-    # AWS service specific patterns
+    
     _lambda_pattern = re.compile(
         r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\s+"
         r"([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})\s+"
@@ -27,7 +27,7 @@ class AWSCloudWatchParser:
     def match(self, line: str) -> bool:
         stripped = line.strip()
         
-        # Check for JSON format (embedded metrics)
+        
         if stripped.startswith("{") and stripped.endswith("}"):
             try:
                 data = json.loads(stripped)
@@ -46,7 +46,7 @@ class AWSCloudWatchParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try embedded JSON format first
+        
         if raw.startswith("{"):
             try:
                 data = json.loads(raw)
@@ -54,24 +54,24 @@ class AWSCloudWatchParser:
             except json.JSONDecodeError:
                 pass
         
-        # Try Lambda format
+        
         m = self._lambda_pattern.match(raw)
         if m:
             timestamp, request_id, level, message = m.groups()
             
             return self._build_result(raw, timestamp, level, message, "lambda", request_id)
         
-        # Try standard timestamp format
+        
         m = self._timestamp_pattern.match(raw)
         if m:
             timestamp, message = m.groups()
             
-            # Detect level from message
+            
             level = self._detect_level(message)
             
             return self._build_result(raw, timestamp, level, message, "cloudwatch", "N")
         
-        # Fallback
+        
         return {
             "format": "aws_cloudwatch",
             "raw": raw,
@@ -88,12 +88,12 @@ class AWSCloudWatchParser:
     
     def _parse_json_format(self, data: Dict, raw: str) -> Dict[str, Any]:
         """Parse JSON format from CloudWatch."""
-        # Get timestamp
+        
         aws = data.get("_aws")
         metric_timestamp = aws.get("Timestamp", "N") if isinstance(aws, dict) else "N"
         timestamp = data.get("@timestamp", data.get("timestamp", data.get("time", metric_timestamp)))
         
-        # Parse timestamp
+        
         if timestamp != "N" and "T" in str(timestamp):
             ts_str = str(timestamp)
             date_part = ts_str.split("T")[0]
@@ -102,7 +102,7 @@ class AWSCloudWatchParser:
             date_part = "N"
             time_part = "N"
         
-        # Get level
+        
         level = str(data.get("level", data.get("severity", "INFO"))).upper()
         if level in ("I", "INFO"):
             level = "INFO"
@@ -113,13 +113,13 @@ class AWSCloudWatchParser:
         elif level in ("D", "DEBUG"):
             level = "DEBUG"
         
-        # Get message
+        
         message = data.get("message", data.get("@message", data.get("msg", raw)))
         
-        # Get source
+        
         source = data.get("source", data.get("service", "aws"))
         
-        # Extract AWS-specific fields
+        
         result = {
             "format": "aws_cloudwatch_json",
             "raw": raw,
@@ -134,7 +134,7 @@ class AWSCloudWatchParser:
             "message": message
         }
         
-        # Add AWS-specific fields
+        
         if "request_id" in data:
             result["request_id"] = data["request_id"]
         if "function_name" in data:
@@ -147,7 +147,7 @@ class AWSCloudWatchParser:
     def _build_result(self, raw: str, timestamp: str, level: str, message: str,
                      source: str, request_id: str) -> Dict[str, Any]:
         """Build standardized result."""
-        # Parse timestamp
+        
         if "T" in timestamp:
             date_part = timestamp.split("T")[0]
             time_part = timestamp.split("T")[1].rstrip("Z")

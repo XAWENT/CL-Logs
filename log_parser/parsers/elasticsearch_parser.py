@@ -39,28 +39,28 @@ class ElasticsearchParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try v8 format first
+        
         m = self._pattern_v8.match(raw)
         if m:
             timestamp, level, logger, action, message = m.groups()
             
             return self._build_result(timestamp, level, logger, message, "elasticsearch_v8", action)
         
-        # Try main format
+        
         m = self._pattern.match(raw)
         if m:
             timestamp, level, logger, message = m.groups()
             
             return self._build_result(timestamp, level, logger, message, "elasticsearch", "N")
         
-        # Try GC format
+        
         m = self._gc_pattern.match(raw)
         if m:
             timestamp, gc_type, message = m.groups()
             
             return self._build_result(timestamp, "INFO", "GC", message, "elasticsearch_gc", gc_type)
         
-        # Fallback
+        
         return {
             "format": "elasticsearch",
             "raw": raw,
@@ -78,7 +78,7 @@ class ElasticsearchParser:
     def _build_result(self, timestamp: str, level: str, logger: str, message: str, 
                       fmt: str, action: str) -> Dict[str, Any]:
         """Build standardized result dictionary."""
-        # Parse timestamp
+        
         if "T" in timestamp:
             if "," in timestamp:
                 date_part = timestamp.split("T")[0]
@@ -89,7 +89,7 @@ class ElasticsearchParser:
         else:
             date_part, time_part = "N", "N"
         
-        # Map level
+        
         level = level.upper()
         if level == "WARN":
             level = "WARN"

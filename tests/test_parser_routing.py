@@ -190,7 +190,7 @@ class ParserRoutingTests(unittest.TestCase):
 
     def test_existing_fixtures_retain_their_classifications(self):
         expected_formats = {
-            "discord.log": {"python_logging": 273},
+            "discord.log": {"python_logging": 363},
             "latest.log": {"minecraft": 30, "generic": 62},
         }
         for filename, expected in expected_formats.items():

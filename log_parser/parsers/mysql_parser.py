@@ -12,19 +12,19 @@ class MySQLParser:
     _iso_timestamp = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?"
     _severity = r"Note|System|Info(?:rmational)?|Warning|Warn|Error|Fatal|Debug"
     
-    # MySQL error log format: YYYY-MM-DDTHH:MM:SS.ssssss [Note/Error/Warning] message
+    
     _error_pattern = re.compile(
         rf"^({_iso_timestamp})\s+"
         rf"\[({_severity})\]\s+"
-        r"(?:(\d+)\s+)?"  # optional thread ID
+        r"(?:(\d+)\s+)?"  
         r"(.*)$",
         re.IGNORECASE,
     )
     
-    # MySQL 8.0+ format
+    
     _error_v8_pattern = re.compile(
         rf"^({_iso_timestamp})\s+"
-        r"(\d+)\s+"  # thread ID
+        r"(\d+)\s+"  
         rf"(?:\[({_severity})\]|({_severity}))\s+"
         r"(?:\[MY-\d+\]\s+)?"
         r"\[([\w.-]+)\]\s+"
@@ -37,19 +37,19 @@ class MySQLParser:
         re.IGNORECASE,
     )
     
-    # Simple error format
+    
     _simple_pattern = re.compile(
-        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"  # timestamp
-        r"(\w+):\s+(.*)$"  # level: message
+        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"  
+        r"(\w+):\s+(.*)$"  
     )
     
-    # MariaDB format
+    
     _mariadb_pattern = re.compile(
-        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"  # timestamp
-        r"\[(\w+)\]\s+"  # level
-        r"(?:(\d+)\s+)?"  # thread ID
-        r"(?:\d+\s+)?(\w+(?:\.\w+)?):\s+"  # source file
-        r"(.*)$"  # message
+        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"  
+        r"\[(\w+)\]\s+"  
+        r"(?:(\d+)\s+)?"  
+        r"(?:\d+\s+)?(\w+(?:\.\w+)?):\s+"  
+        r"(.*)$"  
     )
     
     def match(self, line: str) -> bool:
@@ -70,7 +70,7 @@ class MySQLParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try v8 format first
+        
         m = self._error_v8_pattern.match(raw)
         if m:
             timestamp, thread_id, bracketed_level, bare_level, subsystem, message = m.groups()
@@ -81,25 +81,25 @@ class MySQLParser:
             timestamp, thread_id, level, message = m.groups()
             return self._build_result(raw, timestamp, level, message, thread_id, "N")
         
-        # Try MariaDB format
+        
         m = self._mariadb_pattern.match(raw)
         if m:
             timestamp, level, thread_id, source, message = m.groups()
             return self._build_result(raw, timestamp, level, message, thread_id, source)
         
-        # Try main error pattern
+        
         m = self._error_pattern.match(raw)
         if m:
             timestamp, level, thread_id, message = m.groups()
             return self._build_result(raw, timestamp, level, message, thread_id, "N")
         
-        # Try simple pattern
+        
         m = self._simple_pattern.match(raw)
         if m:
             timestamp, level, message = m.groups()
             return self._build_result(raw, timestamp, level, message, None, "N")
         
-        # Fallback
+        
         return {
             "format": "mysql",
             "raw": raw,
@@ -117,7 +117,7 @@ class MySQLParser:
     def _build_result(self, raw: str, timestamp: str, level: str, message: str,
                      thread_id: str | None, subsystem: str) -> Dict[str, Any]:
         """Build standardized result."""
-        # Parse timestamp
+        
         if "T" in timestamp:
             date_part = timestamp.split("T")[0]
             time_part = timestamp.split("T")[1].rstrip("Z+")
@@ -126,7 +126,7 @@ class MySQLParser:
             date_part = parts[0] if len(parts) > 0 else "N"
             time_part = parts[1] if len(parts) > 1 else "N"
         
-        # Map MySQL level
+        
         level = level.upper()
         level_map = {
             "ERROR": "ERROR",

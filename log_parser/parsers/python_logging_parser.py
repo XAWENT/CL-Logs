@@ -4,10 +4,10 @@ from typing import Dict, Any
 
 class PythonLoggingParser:
     _pattern = re.compile(
-        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:,\d{3})?)\s+-\s+"  # timestamp
-        r"([\w.*]+)\s+-\s+"  # logger name
-        r"([A-Z]+)\s+-\s+"   # level
-        r"(.*)$"             # message
+        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:,\d{3})?)\s+-\s+"  
+        r"([\w.*]+)\s+-\s+"  
+        r"([A-Z]+)\s+-\s+"   
+        r"(.*)$"             
     )
 
     _simple_pattern = re.compile(

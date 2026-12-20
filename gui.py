@@ -88,15 +88,15 @@ class LogAnalyzerApp:
         recipient = ""
         if self.user_hash and not change_hash and messagebox.askyesno(
             "Настройка уведомлений",
-            f"Найден сохранённый user_hash: {MASK}\nИспользовать его?"
+            f"Найден сохранённый ключ устройства: {MASK}\nИспользовать его?"
         ):
             recipient = self.user_hash
 
         while True:
             if not recipient:
                 value = simpledialog.askstring(
-                    "User hash",
-                    "Введите ваш user_hash (или оставьте поле пустым для отмены):",
+                    "Ключ устройства",
+                    "Вставь ключ устройства (или оставь поле пустым для отмены):",
                     show="*",
                 )
                 recipient = (value or "").strip()
@@ -114,7 +114,7 @@ class LogAnalyzerApp:
 
             if not self.save_user_config(recipient, True):
                 return False
-            message = f"Настройка завершена!\nПользователь: {name}" if name else "Настройка завершена!"
+            message = f"Настройка завершена!\nУстройство: {name}" if name else "Настройка завершена!"
             messagebox.showinfo("Успех", message)
             return True
 
@@ -148,7 +148,7 @@ class LogAnalyzerApp:
         if not available:
             ttk.Label(main, text=NOTIFICATION_URL_REQUIRED, wraplength=360).pack(anchor=tk.W, pady=5)
         if self.user_hash:
-            ttk.Label(main, text=f"Хэш: {MASK}").pack(anchor=tk.W, pady=5)
+            ttk.Label(main, text=f"Ключ устройства: {MASK}").pack(anchor=tk.W, pady=5)
 
         def enable():
             if self.setup_notifications_gui():
@@ -165,7 +165,7 @@ class LogAnalyzerApp:
         def change_hash():
             if self.setup_notifications_gui(change_hash=True):
                 self.update_stats_display()
-                messagebox.showinfo("Успех", "Хэш обновлён.")
+                messagebox.showinfo("Успех", "Ключ устройства обновлён.")
                 win.destroy()
 
         btn_frame = ttk.Frame(main)
@@ -174,7 +174,7 @@ class LogAnalyzerApp:
 
         if self.notifications_enabled:
             ttk.Button(btn_frame, text="Отключить", command=disable).pack(side=tk.LEFT, padx=5)
-            ttk.Button(btn_frame, text="Сменить хэш", command=change_hash,
+            ttk.Button(btn_frame, text="Сменить ключ", command=change_hash,
                        state=setup_state).pack(side=tk.LEFT, padx=5)
         else:
             ttk.Button(btn_frame, text="Включить", command=enable,
@@ -266,7 +266,7 @@ class LogAnalyzerApp:
         settings_frame.pack(fill=tk.X, pady=5)
         ttk.Button(settings_frame, text="Настройки анализа", width=btn_width,
                    command=self.open_settings).pack(pady=3)
-        ttk.Button(settings_frame, text="Настройки hash кода", width=btn_width,
+        ttk.Button(settings_frame, text="Настройки ключа устройства", width=btn_width,
                    command=self.open_hash_settings).pack(pady=3)
         ttk.Button(settings_frame, text="Уведомления", width=btn_width,
                    command=self.open_notification_settings).pack(pady=3)
@@ -290,7 +290,7 @@ class LogAnalyzerApp:
             return
         win = tk.Toplevel(self.root)
         self.hash_window = win
-        win.title("Настройки hash кода")
+        win.title("Настройки ключа устройства")
         win.geometry("400x200")
         win.resizable(False, False)
         if self.current_theme.get() == "forest-light":
@@ -300,7 +300,7 @@ class LogAnalyzerApp:
 
         main = ttk.Frame(win, padding=10)
         main.pack(fill=tk.BOTH, expand=True)
-        ttk.Label(main, text="User hash:", font=("Arial", 10)).pack(anchor=tk.W, pady=5)
+        ttk.Label(main, text="Ключ устройства:", font=("Arial", 10)).pack(anchor=tk.W, pady=5)
         hash_var = tk.StringVar(value=self.user_hash)
         entry = ttk.Entry(main, textvariable=hash_var, width=40, show="*")
         entry.pack(fill=tk.X, pady=5)
@@ -309,7 +309,7 @@ class LogAnalyzerApp:
             if not self.save_recipient_hash(hash_var.get()):
                 return
             self.update_stats_display()
-            messagebox.showinfo("Сохранено", "User hash сохранён в user_config.json")
+            messagebox.showinfo("Сохранено", "Ключ устройства сохранён в user_config.json")
             win.destroy()
             self.hash_window = None
 

@@ -1,11 +1,9 @@
-# ---------- Python bytecode / caches ----------
 __pycache__/
 *.py[cod]
 *$py.class
 *.pyd
 *.pyo
 
-# ---------- Virtual environments ----------
 .venv/
 venv/
 venv.bak/
@@ -13,7 +11,6 @@ env/
 env.bak/
 ENV/
 
-# ---------- Packaging / build artifacts ----------
 build/
 dist/
 site/
@@ -26,7 +23,6 @@ pip-wheel-metadata/
 *.spec
 *.manifest
 
-# ---------- Test / lint / type-check caches ----------
 .pytest_cache/
 .hypothesis/
 .tox/
@@ -41,7 +37,6 @@ dmypy.json
 .coverage.*
 coverage.xml
 
-# ---------- Logs / runtime / temp ----------
 *.log
 !Test logs/
 !Test logs/*.log
@@ -55,16 +50,13 @@ logs/
 *.bak
 *.old
 
-# ---------- Jupyter ----------
 .ipynb_checkpoints/
 
-# ---------- Local env / secrets ----------
 .env
 .env.*
 !.env.example
 /user_config.json
 
-# ---------- IDE / editors ----------
 .idea/
 .vscode/*
 !.vscode/settings.json
@@ -79,7 +71,6 @@ logs/
 *.swo
 *~
 
-# ---------- OS files ----------
 .DS_Store
 .DS_Store?
 Thumbs.db

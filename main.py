@@ -48,16 +48,16 @@ def setup_notifications(*, change_hash=False):
 
     recipient = ""
     if saved_hash and not change_hash:
-        print(C.Y + f"📋 Найден сохраненный user_hash: {MASK}" + C.RESET)
+        print(C.Y + f"📋 Найден сохранённый ключ устройства: {MASK}" + C.RESET)
         use_saved = input(C.Y + "Использовать его? (y/n): " + C.RESET).lower()
         if use_saved == "y":
             recipient = saved_hash
 
     while True:
         if not recipient:
-            print(C.W + "📝 Для отправки уведомлений нужен ваш user_hash." + C.RESET)
-            print(C.W + "   Его можно получить у администратора системы.\n" + C.RESET)
-            recipient = input(C.Y + "Введите ваш user_hash (или Enter для пропуска): " + C.RESET).strip()
+            print(C.W + "📝 Для отправки уведомлений нужен ключ устройства из личного кабинета CL-Logs." + C.RESET)
+            print(C.W + "   Создай ключ в кабинете: «Устройства и ключи».\n" + C.RESET)
+            recipient = input(C.Y + "Вставь ключ устройства (или Enter для пропуска): " + C.RESET).strip()
             if not recipient:
                 return current_status
 
@@ -75,7 +75,7 @@ def setup_notifications(*, change_hash=False):
             return current_status
         print(C.G + "\n✅ Настройка завершена успешно!" + C.RESET)
         if name:
-            print(C.C + f"👤 Пользователь: {name}" + C.RESET)
+            print(C.C + f"🔌 {name}" + C.RESET)
         return recipient, True
 
 
@@ -279,7 +279,7 @@ def main():
             if not notification_url():
                 print(C.Y + "🔕 Уведомления: ВЫКЛ. " + NOTIFICATION_URL_REQUIRED + C.RESET)
             elif notifications_enabled and user_hash:
-                print(C.G + f"🔔 Уведомления: ВКЛ (хэш: {MASK})" + C.RESET)
+                print(C.G + f"🔔 Уведомления: ВКЛ (ключ: {MASK})" + C.RESET)
             else:
                 print(C.Y + "🔕 Уведомления: ВЫКЛ" + C.RESET)
 
@@ -329,10 +329,10 @@ def main():
                 if enabled_preference and user_hash:
                     if available:
                         print(C.G + "🔔 Уведомления включены" + C.RESET)
-                    print(C.C + f"🔑 Хэш: {MASK}" + C.RESET)
+                    print(C.C + f"🔑 Ключ устройства: {MASK}" + C.RESET)
                     print("\nВыберите действие:")
                     if available:
-                        print(C.Y + "1)" + C.W + " Изменить user_hash")
+                        print(C.Y + "1)" + C.W + " Изменить ключ устройства")
                     print(C.Y + "2)" + C.W + " Отключить уведомления")
                     print(C.Y + "3)" + C.W + " Назад")
 
@@ -342,7 +342,7 @@ def main():
                         previous_hash = user_hash
                         user_hash, notifications_enabled = setup_notifications(change_hash=True)
                         if user_hash != previous_hash:
-                            print(C.G + "\n✅ Хэш обновлен!" + C.RESET)
+                            print(C.G + "\n✅ Ключ устройства обновлён!" + C.RESET)
                         input(C.Y + "\n⏎ Нажмите Enter..." + C.RESET)
                     elif notify_choice == "2":
                         if save_notification_settings(user_hash, False):

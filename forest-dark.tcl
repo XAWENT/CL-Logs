@@ -1,6 +1,6 @@
 # Copyright (c) 2021 rdbende <rdbende@gmail.com>
 
-# The Forest theme is a beautiful and modern ttk theme inspired by Excel.
+
 
 package require Tk 8.6
 
@@ -28,7 +28,7 @@ namespace eval ttk::theme::forest-dark {
 
     LoadImages [file join [file dirname [info script]] forest-dark]
 
-    # Settings
+
     ttk::style theme create forest-dark -parent default -settings {
         ttk::style configure . \
             -background $colors(-bg) \
@@ -57,7 +57,7 @@ namespace eval ttk::theme::forest-dark {
         option add *font [ttk::style lookup . -font]
 
 
-        # Layouts
+
         ttk::style layout TButton {
             Button.button -children {
                 Button.padding -children {
@@ -233,9 +233,9 @@ namespace eval ttk::theme::forest-dark {
         }
 
 
-        # Elements
 
-        # Button
+
+
         ttk::style configure TButton -padding {8 4 8 4} -width -10 -anchor center
 
         ttk::style element create Button.button image \
@@ -247,7 +247,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(rect-hover) \
             ] -border 4 -sticky ewns
 
-        # Toolbutton
+
         ttk::style configure Toolbutton -padding {8 4 8 4} -width -10 -anchor center
 
         ttk::style element create Toolbutton.button image \
@@ -259,7 +259,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(rect-basic) \
             ] -border 4 -sticky ewns
 
-        # Menubutton
+
         ttk::style configure TMenubutton -padding {8 4 4 4}
 
         ttk::style element create Menubutton.button \
@@ -276,7 +276,7 @@ namespace eval ttk::theme::forest-dark {
                 disabled $I(down) \
             ] -width 15 -sticky e
 
-        # OptionMenu
+
         ttk::style configure TOptionMenu -padding {8 4 4 4}
 
         ttk::style element create OptionMenu.button \
@@ -293,7 +293,7 @@ namespace eval ttk::theme::forest-dark {
                 disabled $I(down) \
             ] -width 15 -sticky e
 
-        # AccentButton
+
         ttk::style configure Accent.TButton -padding {8 4 8 4} -width -10 -anchor center -foreground $colors(-fg)
 
         ttk::style element create AccentButton.button image \
@@ -305,7 +305,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(rect-accent-hover) \
             ] -border 4 -sticky ewns
 
-        # Checkbutton
+
         ttk::style configure TCheckbutton -padding 4
 
         ttk::style element create Checkbutton.indicator image \
@@ -323,7 +323,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(check-unsel-hover) \
             ] -width 26 -sticky w
 
-        # Switch
+
         ttk::style element create Switch.indicator image \
             [list $I(off-accent) \
                 {selected disabled} $I(on-basic) \
@@ -335,7 +335,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(off-hover) \
             ] -width 46 -sticky w
 
-        # ToggleButton
+
         ttk::style configure ToggleButton -padding {8 4 8 4} -width -10 -anchor center
 
         ttk::style element create ToggleButton.button image \
@@ -349,7 +349,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(rect-hover) \
             ] -border 4 -sticky ewns
 
-        # Radiobutton
+
         ttk::style configure TRadiobutton -padding 4
 
         ttk::style element create Radiobutton.indicator image \
@@ -367,7 +367,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(radio-unsel-hover) \
             ] -width 26 -sticky w
 
-        # Scrollbar
+
         ttk::style element create Horizontal.Scrollbar.trough image $I(hor-basic) \
             -sticky ew
 
@@ -388,7 +388,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(vert-hover) \
             ] -sticky ns
 
-        # Scale
+
         ttk::style element create Horizontal.Scale.trough image $I(scale-hor) \
             -border 5 -padding 0
 
@@ -409,7 +409,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(thumb-vert-hover) \
             ] -sticky {}
 
-        # Progressbar
+
         ttk::style element create Horizontal.Progressbar.trough image $I(hor-basic) \
             -sticky ew
 
@@ -422,7 +422,7 @@ namespace eval ttk::theme::forest-dark {
         ttk::style element create Vertical.Progressbar.pbar image $I(vert-accent) \
             -sticky ns
 
-        # Entry
+
         ttk::style element create Entry.field \
             image [list $I(border-basic) \
                 {focus hover} $I(border-accent) \
@@ -432,7 +432,7 @@ namespace eval ttk::theme::forest-dark {
                 hover $I(border-hover) \
             ] -border 5 -padding {8} -sticky news
 
-        # Combobox
+
         ttk::style map TCombobox -selectbackground [list \
             {!focus} $colors(-selectbg) \
             {readonly hover} $colors(-selectbg) \
@@ -469,7 +469,7 @@ namespace eval ttk::theme::forest-dark {
             
         ttk::style element create Combobox.arrow image $I(down) -width 15 -sticky e
 
-        # Spinbox
+
         ttk::style element create Spinbox.field \
             image [list $I(border-basic) \
                 invalid $I(border-invalid) \
@@ -488,24 +488,24 @@ namespace eval ttk::theme::forest-dark {
         ttk::style element create Spinbox.symuparrow image $I(up) -width 15 -sticky {}
         ttk::style element create Spinbox.symdownarrow image $I(down) -width 17 -sticky {}
 
-        # Sizegrip
+
         ttk::style element create Sizegrip.sizegrip image $I(sizegrip) \
             -sticky ewns
 
-        # Separator
+
         ttk::style element create Horizontal.separator image $I(separator)
 
         ttk::style element create Vertical.separator image $I(separator)
 
-        # Card
+
         ttk::style element create Card.field image $I(card) \
             -border 10 -padding 4 -sticky news
 
-        # Labelframe
+
         ttk::style element create Labelframe.border image $I(card) \
             -border 5 -padding 4 -sticky news
         
-        # Notebook
+
         ttk::style configure TNotebook -padding 2
 
         ttk::style element create Notebook.border \
@@ -520,7 +520,7 @@ namespace eval ttk::theme::forest-dark {
                 active $I(tab-hover) \
             ] -border 5 -padding {14 4}
 
-        # Treeview
+
         ttk::style element create Treeview.field image $I(card) \
             -border 5
 
@@ -541,8 +541,8 @@ namespace eval ttk::theme::forest-dark {
             -background [list selected $colors(-selectbg)] \
             -foreground [list selected $colors(-selectfg)]
 
-        # Sashes
-        #ttk::style map TPanedwindow \
-        #    -background [list hover $colors(-bg)]
+
+
+
     }
 }

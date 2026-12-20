@@ -9,7 +9,7 @@ CHECKPOINT_SIZE = 64
 
 
 def _matches_checkpoint(log, offset, checkpoint):
-    # Seek from the end first to discard the buffered bytes from before a rewrite.
+    
     log.seek(0, os.SEEK_END)
     log.seek(offset - len(checkpoint))
     matches = log.read(len(checkpoint)) == checkpoint
@@ -53,8 +53,8 @@ def follow(path, stop_event=None):
         log.seek(0)
         pending = bytearray()
         checkpoint = b""
-        # Establish redaction state for a sensitive block already open at startup.
-        # A line that started before monitoring began stays out of the results.
+        
+        
         while remaining and not stop_event.is_set():
             chunk = log.readline(remaining)
             if not chunk:
@@ -78,7 +78,7 @@ def follow(path, stop_event=None):
 
                 offset = log.tell()
                 descriptor_stat = os.fstat(log.fileno())
-                # Finish reading the old descriptor before following the new file.
+                
                 replacement = (_open_replacement(path, descriptor_stat)
                                if descriptor_stat.st_size <= offset else None)
                 if replacement is not None:
@@ -88,13 +88,13 @@ def follow(path, stop_event=None):
                     checkpoint and log_stat.st_mtime_ns != descriptor_stat.st_mtime_ns
                     and not _matches_checkpoint(log, offset, checkpoint)
                 ):
-                    # A copy-truncated file can grow past the old offset between polls.
+                    
                     log.seek(0)
                 else:
                     log_stat = descriptor_stat
                     continue
 
-                # A discarded fragment may open a sensitive block but must not close one.
+                
                 if pending and not redactor.has_continuation():
                     redactor.redact(pending.decode("utf-8", errors="replace"))
                 pending.clear()

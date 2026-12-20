@@ -11,23 +11,23 @@ from typing import Dict, Any
 class KubernetesParser:
     """Parser for Kubernetes pod logs."""
     
-    # Klog format: I0115 10:30:45.123456    1 file.go:123] message
+    
     _klog_pattern = re.compile(
         r"^([IWDVEF])\d{4}\s+(\d{2}:\d{2}:\d{2}\.\d+)\s+"
         r"(\d+)\s+([\w\.]+):(\d+)\]\s*(.*)$"
     )
     
-    # Structured log format (JSON)
+    
     _json_keys = {"ts", "msg"}
     
     def match(self, line: str) -> bool:
         stripped = line.strip()
         
-        # Check for klog format
+        
         if self._klog_pattern.match(stripped):
             return True
         
-        # Check for JSON structured log
+        
         if stripped.startswith("{") and stripped.endswith("}"):
             try:
                 data = json.loads(stripped)
@@ -42,7 +42,7 @@ class KubernetesParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try klog format first
+        
         m = self._klog_pattern.match(raw)
         if m:
             level_char, time, pid, file, line_num, message = m.groups()
@@ -73,15 +73,15 @@ class KubernetesParser:
                 "line": line_num
             }
         
-        # Try JSON format
+        
         if raw.startswith("{"):
             try:
                 data = json.loads(raw)
                 
-                # Extract timestamp
+                
                 timestamp = data.get("ts", data.get("timestamp", "N"))
                 if timestamp != "N":
-                    # k8s uses nanoseconds since epoch
+                    
                     if isinstance(timestamp, (int, float)):
                         date_part = "N"
                         time_part = "N"
@@ -96,15 +96,15 @@ class KubernetesParser:
                     date_part = "N"
                     time_part = "N"
                 
-                # Extract level
+                
                 level = str(data.get("level", "INFO")).upper()
                 level_map = {"I": "INFO", "W": "WARN", "D": "DEBUG", "E": "ERROR", "F": "CRITICAL"}
                 level = level_map.get(level, level)
                 
-                # Extract message
+                
                 message = data.get("msg", data.get("message", raw))
                 
-                # Source info
+                
                 source = data.get("logger", data.get("pod", data.get("source", "k8s")))
                 caller = data.get("caller", "N")
                 
@@ -127,7 +127,7 @@ class KubernetesParser:
             except json.JSONDecodeError:
                 pass
         
-        # Fallback
+        
         return {
             "format": "k8s",
             "raw": raw,

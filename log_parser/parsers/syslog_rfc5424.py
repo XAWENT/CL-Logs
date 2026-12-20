@@ -2,7 +2,7 @@ import re
 
 
 class SyslogRFC5424Parser:
-    # Keep the ISO timestamp prefix handler behind service-specific formats.
+    
     priority = -100
     _pattern = re.compile(
         r"^((\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:[.,]\d+)?)"

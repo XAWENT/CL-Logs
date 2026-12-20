@@ -33,4 +33,4 @@ parsers, and :mod:`log_parser.fallback` for the heuristic fallback.
 
 """
 
-from .parser_engine import parse_line, parse_file, get_errors  # noqa: F401
+from .parser_engine import parse_line, parse_file, get_errors  

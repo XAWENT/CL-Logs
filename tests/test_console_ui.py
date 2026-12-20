@@ -99,7 +99,7 @@ class ConsoleTests(IsolatedAsyncioTestCase):
             await pilot.press("escape")
             self.assertIsInstance(self.app.screen, Home)
 
-    async def test_recipient_replacement_keeps_case_and_preserves_active_hash_on_failure(self):
+    async def test_device_key_replacement_keeps_case_and_preserves_active_key_on_failure(self):
         save_config(self.config, "Current123", True)
         with (patch.dict("os.environ", {NOTIFICATION_URL_ENV: "http://localhost:8042"}),
               patch("requests.get", return_value=Mock(status_code=200)),
@@ -113,14 +113,14 @@ class ConsoleTests(IsolatedAsyncioTestCase):
                 await pilot.click("#enable")
                 await self.app.workers.wait_for_complete()
                 self.assertEqual(load_config(self.config), ("Current123", True))
-                self.assertIn("Получатель не найден", str(screen.query_one("#notification-feedback").render()))
+                self.assertIn("Backend не нашёл устройство", str(screen.query_one("#notification-feedback").render()))
                 self.assertIn("Включены", str(screen.query_one("#notify-state").render()))
 
                 post.return_value = Mock(status_code=204)
-                post.return_value.json.side_effect = ValueError("no response body")
                 await pilot.click("#enable")
                 await self.app.workers.wait_for_complete()
-                self.assertEqual(post.call_args.kwargs["json"]["user_hash"], "Replacement123")
+                self.assertEqual(post.call_args.kwargs["headers"], {"X-Device-Key": "Replacement123"})
+                self.assertEqual(post.call_args.kwargs["json"], {})
                 self.assertEqual(load_config(self.config), ("Replacement123", True))
 
     async def test_live_reader_stops_on_back_while_file_is_idle(self):

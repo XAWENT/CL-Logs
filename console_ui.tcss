@@ -1,7 +1,7 @@
 Screen { background: $background; color: $foreground; }
 Page { align: center middle; }
 
-/* Equal outer tracks keep the section centred between labels of different widths. */
+
 .bar {
     dock: top; height: 3; padding: 0 2; border-bottom: solid $panel;
     layout: grid; grid-size: 3 1; grid-columns: 1fr auto 1fr;

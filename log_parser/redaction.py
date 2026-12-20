@@ -114,7 +114,7 @@ def _mask_access_users(match):
 
 
 def _mask_email(match):
-    # Preserve the host of a URL whose user info was masked.
+    
     return match[0] if match[0].startswith(MASK + "@") else MASK
 
 
@@ -217,7 +217,7 @@ class LogRedactor:
                     self.open_quote or self.folded_header or self.streams)
 
     def redact_stream(self, key, payload, depth):
-        # Docker json-file stores successive lines of one stream in separate envelopes.
+        
         stream = self.streams.get(key) or LogRedactor()
         safe = stream.redact_lines(payload, depth)
         if stream.has_continuation():
@@ -296,7 +296,7 @@ class LogRedactor:
         text = _SSH_USER.sub(lambda match: match[0].rsplit(None, 1)[0] + " " + MASK, text)
         text = _URI_USERINFO.sub(lambda match: match["scheme"] + MASK + "@", text)
         text = _WEBHOOK.sub(MASK, text)
-        # Advance over each masked value so assignment-like content inside it stays hidden.
+        
         parts = []
         start = 0
         for field in _FIELD.finditer(text):
@@ -332,7 +332,7 @@ class LogRedactor:
             elif not query and text[value] in "[{":
                 start, self.container_depth = _container_end(text, value, 0)
             elif header:
-                # Headers may carry several values, including space-delimited credentials.
+                
                 start = len(text)
                 self.folded_header = True
             else:

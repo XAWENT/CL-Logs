@@ -9,21 +9,21 @@ from typing import Dict, Any
 class PostgreSQLParser:
     """Parser for PostgreSQL database logs."""
     
-    # PostgreSQL main log format
+    
     _pattern = re.compile(
-        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?\s+\w+)\s+"  # timestamp
-        r"\[(\d+)\]\s+"  # process ID
-        r"(\w+):\s+"  # LOG/WARNING/ERROR/etc
-        r"(.*)$"  # message
+        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?\s+\w+)\s+"  
+        r"\[(\d+)\]\s+"  
+        r"(\w+):\s+"  
+        r"(.*)$"  
     )
     
-    # Simple format without PID
+    
     _simple_pattern = re.compile(
         r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"
         r"(\w+):\s+(.*)$"
     )
     
-    # PostgreSQL 15+ format with severity
+    
     _modern_pattern = re.compile(
         r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?\.\d+\s+\w+)\s+"
         r"\[(\d+)\]\s+"
@@ -41,12 +41,12 @@ class PostgreSQLParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try modern format first
+        
         m = self._modern_pattern.match(raw)
         if m:
             timestamp, pid, severity, level, message = m.groups()
             
-            # Map PostgreSQL severity to standard
+            
             level = self._map_level(severity, level)
             
             return {
@@ -65,12 +65,12 @@ class PostgreSQLParser:
                 "pid": pid
             }
         
-        # Try main format
+        
         m = self._pattern.match(raw)
         if m:
             timestamp, pid, level, message = m.groups()
             
-            # Map PostgreSQL level
+            
             level = self._map_level(level, level)
             
             return {
@@ -88,7 +88,7 @@ class PostgreSQLParser:
                 "pid": pid
             }
         
-        # Try simple format
+        
         m = self._simple_pattern.match(raw)
         if m:
             timestamp, level, message = m.groups()
@@ -107,7 +107,7 @@ class PostgreSQLParser:
                 "message": message
             }
         
-        # Fallback
+        
         return {
             "format": "postgresql",
             "raw": raw,

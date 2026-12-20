@@ -13,18 +13,18 @@ from log_parser.fallback import LEVEL_MAP
 class DockerParser:
     """Parser for Docker container logs."""
 
-    # The json-file envelope and stream marker take precedence over JSON metadata.
+    
     priority = 10
     
-    # Standard docker timestamp format: 2024-01-15T10:30:45.123456789Z
+    
     _pattern = re.compile(
-        r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\s+"  # timestamp
+        r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\s+"  
         r"(?:container=(?P<name>[\w.-]+)\s+|(?P<id>[0-9a-f]{12}(?:[0-9a-f]{52})?)\s+|"
-        r"(?P<compose_name>[\w.-]+)\s+\|\s*)"  # explicit container name/id
-        r"(.*)$"  # message
+        r"(?P<compose_name>[\w.-]+)\s+\|\s*)"  
+        r"(.*)$"  
     )
     
-    # CRI adds an F (full) or P (partial) tag after the stream.
+    
     _stream_pattern = re.compile(
         r"^(?P<timestamp>(?P<date>\d{4}-\d{2}-\d{2})T"
         r"(?P<time>\d{2}:\d{2}:\d{2}(?:\.\d+)?)(?:Z|[+-]\d{2}:?\d{2})?)\s+"
@@ -49,7 +49,7 @@ class DockerParser:
     def parse(self, line: str) -> Dict[str, Any]:
         raw = line.strip()
         
-        # Try stream pattern first
+        
         m = self._stream_pattern.match(raw)
         if m:
             stream, tag, message = m.group("stream", "tag", "message")
@@ -70,20 +70,20 @@ class DockerParser:
                 "stream": stream
             }
         
-        # Try standard pattern
+        
         m = self._pattern.match(raw)
         if m:
             timestamp, name, container_id, compose_name, message = m.groups()
             container = name or container_id or compose_name
             
-            # Parse timestamp
+            
             if "T" in timestamp:
                 date_part = timestamp.split("T")[0]
                 time_part = timestamp.split("T")[1].rstrip("Z")
             else:
                 date_part, time_part = timestamp.split()
             
-            # Detect level from message
+            
             level = self._explicit_level(message) or self._detect_level(message)
             
             return {
@@ -101,7 +101,7 @@ class DockerParser:
                 "container": container
             }
         
-        # Try JSON format (common with json-file log driver)
+        
         if raw.startswith("{") and raw.endswith("}"):
             try:
                 data = json.loads(raw)
@@ -109,7 +109,7 @@ class DockerParser:
             except json.JSONDecodeError:
                 pass
         
-        # Fallback
+        
         return {
             "format": "docker",
             "raw": raw,
@@ -129,14 +129,14 @@ class DockerParser:
         log = data.get("log", raw)
         timestamp = data.get("time", data.get("timestamp", "N"))
         
-        # Parse timestamp
+        
         date_part, separator, time_part = str(timestamp).partition("T")
         if separator:
             time_part = time_part.rstrip("Z")
         else:
             date_part = time_part = "N"
         
-        # Stream type
+        
         stream = data.get("stream", "N")
         level = self._explicit_level(log)
         if level is None:

@@ -128,7 +128,7 @@ def _load_parsers():
                     if hasattr(instance, "match") and hasattr(instance, "parse"):
                         parsers.append(instance)
 
-    # Python's stable sort keeps module and class discovery order for ties.
+    
     parsers.sort(key=lambda parser: getattr(parser, "priority", 0), reverse=True)
     _parsers_cache = parsers
     return parsers

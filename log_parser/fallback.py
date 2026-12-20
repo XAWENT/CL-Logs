@@ -33,14 +33,14 @@ LEVEL_MAP = {
 }
 
 DATE_PATTERNS = [
-    r"\b\d{4}-\d{2}-\d{2}\b",                  # 2025-11-24
-    r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b",     # 15.11.23 15/11/2023 15-11-23
-    r"\b[A-Z][a-z]{2}\s+\d{1,2}\b",            # Nov 24  (syslog)
+    r"\b\d{4}-\d{2}-\d{2}\b",                  
+    r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b",     
+    r"\b[A-Z][a-z]{2}\s+\d{1,2}\b",            
 ]
 
 TIME_PATTERNS = [
-    r"\b\d{2}:\d{2}:\d{2}(?:[.,]\d{3,6})?\b",  # 12:34:56.123456
-    r"\b\d{6}\.\d{3}\b",                       # 182414.603
+    r"\b\d{2}:\d{2}:\d{2}(?:[.,]\d{3,6})?\b",  
+    r"\b\d{6}\.\d{3}\b",                       
     r"\b\d{2}:\d{2}\b",
 ]
 
@@ -64,7 +64,7 @@ def extract_time(line: str):
 def detect_level(text: str):
     upper = text.upper()
 
-    # 1) частые структурные формы: [error], level=warn, severity:critical
+    
     direct_patterns = [
         r"\[(TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERR(?:OR)?|CRIT(?:ICAL)?|ALERT|EMERG(?:ENCY)?|PANIC|FATAL)\]",
         r"\b(?:LEVEL|SEVERITY|PRIORITY)\s*[:=]\s*(TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERR(?:OR)?|CRIT(?:ICAL)?|ALERT|EMERG(?:ENCY)?|PANIC|FATAL)\b",
@@ -83,13 +83,13 @@ def detect_level(text: str):
             }.get(raw, raw)
             return LEVEL_MAP.get(raw, "N")
 
-    # 2) fallback по токенам
+    
     parts = re.findall(r"\b[A-Z]{3,12}\b", upper)
     for p in parts:
         if p in LEVEL_MAP:
             return LEVEL_MAP[p]
 
-    # 3) эвристика по содержимому
+    
     if any(k in upper for k in ("PANIC", "FATAL", "EMERG", "ALERT", "CRITICAL")):
         return "CRITICAL"
     if any(k in upper for k in ("ERROR", "EXCEPTION", "TRACEBACK", "FAILED", "FAILURE")):
@@ -104,10 +104,10 @@ def detect_level(text: str):
     return "N"
 
 SOURCE_PATTERNS = [
-    r"\b([A-Za-z0-9_.\-]+)\[(\d+)\]:",                 # service[123]:
+    r"\b([A-Za-z0-9_.\-]+)\[(\d+)\]:",                 
     r"\b([A-Za-z0-9_.\-]+)\.(cpp|cc|py|js|go|rs|java|cs|php)\b",
     r"\b(?:service|app|module|logger|component)\s*[:=]\s*([A-Za-z0-9_.\-]+)\b",
-    r"\b([A-Za-z0-9_.\-/]+):(\d+)\b",                   # file.py:42
+    r"\b([A-Za-z0-9_.\-/]+):(\d+)\b",                   
     r"\b[A-Za-z0-9_\-]+\.(cpp|cc|py|js|go|rs)\b",
     r"\b[A-Za-z0-9_\-]+\[[0-9]+\]:",
     r"\b[A-Za-z0-9_\-]+(?:\s+service)?\b",
@@ -132,7 +132,7 @@ def clean_message(line: str):
 
     msg = re.sub(r"\[[A-Za-z0-9_]+\]", "", msg)
 
-    # удаляем level=warn / severity:error
+    
     msg = re.sub(
         r"\b(?:LEVEL|SEVERITY|PRIORITY)\s*[:=]\s*(TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERR(?:OR)?|CRIT(?:ICAL)?|ALERT|EMERG(?:ENCY)?|PANIC|FATAL)\b",
         "",

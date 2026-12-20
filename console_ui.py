@@ -49,7 +49,7 @@ class RevealFrame(LineFilter):
 
     def reveal_word(self, match):
         word = match.group()
-        # Short stagger keeps adjacent words from settling on the same frame.
+        
         delay = (ord(word[0]) % 5) * 0.025
         fraction = max(0.0, (self.progress - delay) / (1 - delay))
         settled = int(len(word) * fraction)
@@ -379,7 +379,7 @@ class Settings(Page):
             yield Label("Уведомления", classes="caption")
             yield Label("Включены" if enabled and notification_url() else "Выключены", id="notify-state")
             if notification_url():
-                yield Input(placeholder="Хэш получателя", password=True, value=user_hash, id="recipient")
+                yield Input(placeholder="Ключ устройства", password=True, value=user_hash, id="recipient")
                 with Horizontal(classes="buttons"):
                     yield Button("Проверить и включить", id="enable")
             else:
